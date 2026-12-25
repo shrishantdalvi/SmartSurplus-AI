@@ -15,7 +15,7 @@ def recommend_waste_management(
     recommendations = []
 
     # 1. Food safety check
-    if not food_safe:
+    if food_safe is False:
         return {
             "status": "critical",
             "recommendations": [
