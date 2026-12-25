@@ -1,5 +1,11 @@
 # SmartSurplus AI – Intelligent Food Waste Management System
 
+## Live Deployment
+
+- chat with SmartSurplus AI: https://cdn.botpress.cloud/webchat/v3.7/shareable.html?configUrl=https://files.bpcontent.cloud/2026/12/24/11/20261224112604-3A1QOJUY.json
+- Backend API: https://smartsurplus-ai.onrender.com
+- API Documentation: https://smartsurplus-ai.onrender.com/docs
+
 ## About the Project
 SmartSurplus AI is an AI-powered food waste management system designed to help food businesses reduce avoidable food wastage. It combines machine learning, a recommendation engine, and an AI-powered chatbot to analyse food-related information and suggest suitable management actions.
 
