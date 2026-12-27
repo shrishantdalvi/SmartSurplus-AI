@@ -1,5 +1,3 @@
-
-
 def recommend_waste_management(
     food_type,
     food_safe,
@@ -9,9 +7,7 @@ def recommend_waste_management(
     selling_price_per_unit=None,
     storage_safe=None,
     hours_since_preparation=None,
-   
 ):
-
     recommendations = []
 
     # 1. Food safety check
@@ -24,8 +20,10 @@ def recommend_waste_management(
             ]
         }
 
-    # 2. Cooked food safety check
-    if food_type == "Cooked Food":
+    # 2. Cooked food safety and preparation-time check
+    is_cooked_food = food_type == "Cooked Food"
+
+    if is_cooked_food:
 
         if storage_safe is None or hours_since_preparation is None:
             return {
@@ -37,7 +35,7 @@ def recommend_waste_management(
                 "recommendations": []
             }
 
-        if not storage_safe:
+        if storage_safe is False:
             return {
                 "status": "critical",
                 "recommendations": [
@@ -46,29 +44,46 @@ def recommend_waste_management(
                 ]
             }
 
-    # 3. Expiry check
-    if days_to_expiry is None:
-        return {
-            "status": "needs_information",
-            "missing_fields": ["days_to_expiry"],
-            "recommendations": []
-        }
+        if hours_since_preparation < 0:
+            return {
+                "status": "invalid_input",
+                "recommendations": [
+                    "Preparation time cannot be negative."
+                ]
+            }
 
-    if days_to_expiry <= 0:
-        return {
-            "status": "critical",
-            "recommendations": [
-                "Food is expired. Do not sell or donate it.",
-                "Follow safe disposal procedures."
-            ]
-        }
+        if hours_since_preparation > 24:
+            return {
+                "status": "critical",
+                "recommendations": [
+                    "Cooked food has exceeded the 24-hour its too risky for donation.",
+                    " verify the food quality",
+                    "Otherwise....!",
+                    "Do not sell or donate this food."
+                ]
+            }
+
+    # 3. Expiry check for non-cooked food
+    if not is_cooked_food:
+
+        if days_to_expiry is None:
+            return {
+                "status": "needs_information",
+                "missing_fields": ["days_to_expiry"],
+                "recommendations": []
+            }
+
+        if days_to_expiry <= 0:
+            return {
+                "status": "critical",
+                "recommendations": [
+                    "Food is expired. Do not sell or donate it.",
+                    "Follow safe disposal procedures."
+                ]
+            }
 
     # 4. Pricing information check
-    if (
-        cost_per_unit is None
-        or selling_price_per_unit is None
-        or unit is None
-    ):
+    if cost_per_unit is None or selling_price_per_unit is None or unit is None:
         return {
             "status": "needs_information",
             "missing_fields": [
@@ -89,20 +104,22 @@ def recommend_waste_management(
 
     if cost_per_unit >= selling_price_per_unit:
         recommendations.append(
-            "Your normal selling price is not generating a positive "
-            "gross profit. Review your pricing before offering discounts."
+            "Your normal selling price is not generating a positive gross profit. Review your pricing before offering discounts."
         )
 
-    # 5. Dynamic discount rules
-    if days_to_expiry == 1:
+    # 5. Urgency rule for pricing recommendations
+    urgency_days = 1 if is_cooked_food else days_to_expiry
+
+    # 6. Dynamic discount rules
+    if urgency_days == 1:
         discount = 0.30
         minimum_margin = 0.05
 
-    elif days_to_expiry == 2:
+    elif urgency_days == 2:
         discount = 0.20
         minimum_margin = 0.10
 
-    elif days_to_expiry == 3:
+    elif urgency_days == 3:
         discount = 0.10
         minimum_margin = 0.15
 
@@ -110,43 +127,34 @@ def recommend_waste_management(
         discount = 0.0
         minimum_margin = 0.15
 
-    # 6. Calculate discounted price
+    # 7. Calculate discounted price
     normal_price = selling_price_per_unit
-
     discounted_price = normal_price * (1 - discount)
-
-    # Minimum price to maintain target gross margin
     minimum_price = cost_per_unit / (1 - minimum_margin)
 
-    # Do not sell below normal price or below cost
     suggested_price = min(
         normal_price,
         max(discounted_price, minimum_price)
     )
 
-    # 7. Calculate actual results
+    # 8. Calculate actual results
     actual_discount = (
         (normal_price - suggested_price) / normal_price
     ) * 100
 
     profit = suggested_price - cost_per_unit
+    profit_margin = (profit / suggested_price) * 100
 
-    profit_margin = (
-        (profit / suggested_price) * 100
-    )
-
-    # 8. Generate recommendations
-    if days_to_expiry <= 2:
+    # 9. Generate recommendations
+    if urgency_days <= 2:
         recommendations.append(
-            "Prioritize selling this food before its expiry."
+            "Prioritize selling this food to reduce potential waste."
         )
 
     if actual_discount > 0:
         recommendations.append(
-            f"Offer approximately {actual_discount:.2f}% discount "
-            "to encourage faster sales."
+            f"Offer approximately {actual_discount:.2f}% discount to encourage faster sales."
         )
-
     else:
         recommendations.append(
             "Maintain the current selling price."
@@ -154,37 +162,33 @@ def recommend_waste_management(
 
     if minimum_price > normal_price:
         recommendations.append(
-            "The desired minimum profit margin cannot be achieved "
-            "at the current normal selling price. Avoid further discounts."
+            "The desired minimum profit margin cannot be achieved at the current normal selling price. Avoid further discounts."
         )
 
-    if days_to_expiry >= 4:
+    if urgency_days >= 4:
         recommendations.append(
             "Monitor demand and stock to prevent future surplus."
         )
 
-
-    # Alternative waste management strategies
-
-    if days_to_expiry <= 1:
-
+    # 10. Alternative waste management strategies
+    if is_cooked_food and 1 <= hours_since_preparation <= 24:
         recommendations.append(
-            "Explore immediate donation through eligible NGOs "
-            "or food banks, provided food safety requirements are met."
+            "Consider donating the cooked food to eligible NGOs or food banks, provided food safety and storage requirements are satisfied."
         )
 
-    elif days_to_expiry <= 2:
-
+    elif not is_cooked_food and days_to_expiry <= 1:
         recommendations.append(
-            "Explore redistribution to nearby outlets or "
-            "organizations where demand exists."
+            "Explore immediate donation through eligible NGOs or food banks, provided food safety requirements are met."
         )
 
-    elif days_to_expiry <= 3:
-
+    elif not is_cooked_food and days_to_expiry <= 2:
         recommendations.append(
-            "Monitor sales and consider promotional offers "
-            "to reduce surplus."
+            "Explore redistribution to nearby outlets or organizations where demand exists."
+        )
+
+    elif not is_cooked_food and days_to_expiry <= 3:
+        recommendations.append(
+            "Monitor sales and consider promotional offers to reduce surplus."
         )
 
     return {
