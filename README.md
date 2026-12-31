@@ -31,12 +31,14 @@ SmartSurplus AI provides:
 |---|---|
 | Programming Language | Python |
 | Machine Learning | Scikit-learn |
+| Algorithm | Random Forest Regressor |
 | Data Processing | Pandas, NumPy |
 | Backend & API | FastAPI |
 | Chatbot | Botpress |
 | API Testing | Swagger UI |
 | API Tunnelling | Ngrok |
 | Development | VS Code |
+| Deployement | Render |
 
 ## Project Scope
 The system is initially focused on food businesses such as supermarkets, bakeries, dairy businesses, and other food-related establishments. It aims to support better surplus food management, minimise avoidable waste, and help businesses recover value while encouraging safe food redistribution.
